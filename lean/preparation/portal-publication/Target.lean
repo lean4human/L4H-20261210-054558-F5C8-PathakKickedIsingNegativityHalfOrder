@@ -45,6 +45,11 @@ noncomputable def PathakKickedIsing.evolved {L : ℕ} (h θ φ : Fin L → ℝ) 
     PathakKickedIsing.Basis L → ℂ :=
   (PathakKickedIsing.floquet h ^ t) *ᵥ PathakKickedIsing.initial θ φ
 
+/-- Standard Bloch angle ranges for the product-state coordinates. -/
+def PathakKickedIsing.blochAngles {L : ℕ} (θ φ : Fin L → ℝ) : Prop :=
+  ∀ i, θ i ∈ Set.Icc 0 Real.pi ∧ φ i ∈ Set.Icc 0 (2 * Real.pi)
+
+/-- The complement of the two solvable classes in these angle ranges. -/
 def PathakKickedIsing.generic {L : ℕ} (θ : Fin L → ℝ) : Prop :=
   ¬ (∀ i, θ i = Real.pi / 2) ∧ ¬ (∀ i, θ i = 0 ∨ θ i = Real.pi)
 
@@ -100,7 +105,8 @@ noncomputable def PathakKickedIsing.mutualHalf {a b : Type*} [Fintype a] [Fintyp
 /-- The exact finite-chain equality in Pathak's Conjecture 1 at Rényi order one half. -/
 def wishpool_target_prop : Prop :=
   ∀ (L : ℕ) (h θ φ : Fin L → ℝ) (A B C : Finset (Fin L)) (t : ℤ),
-    PathakKickedIsing.contiguous A B C → PathakKickedIsing.generic θ →
+    PathakKickedIsing.contiguous A B C → PathakKickedIsing.blochAngles θ φ →
+    PathakKickedIsing.generic θ →
       2 * PathakKickedIsing.logNegativity
           (PathakKickedIsing.reducedAB A B (PathakKickedIsing.evolved h θ φ t)) =
         PathakKickedIsing.mutualHalf
