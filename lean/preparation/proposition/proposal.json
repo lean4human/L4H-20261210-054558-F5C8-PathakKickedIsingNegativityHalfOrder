@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Consider a periodic chain of $L$ qubits, with sites indexed modulo $L$. Let $X_j$ and $Z_j$ be the Pauli operators acting on site $j$. For arbitrary real longitudinal fields $h_j$, define\n$$\nH_I=\\frac{\\pi}{4}\\sum_{j=0}^{L-1} Z_j Z_{j+1}\n     +\\sum_{j=0}^{L-1} h_j Z_j,\\qquad\nH_K=-\\frac{\\pi}{4}\\sum_{j=0}^{L-1} X_j,\\qquad\nU=e^{-iH_K}e^{-iH_I}.\n$$",
+      "id": "periodic-chain-and-floquet",
+      "lean_fragment": "abbrev PathakKickedIsing.Basis (L : ℕ) := Fin L → Fin 2\n\nnoncomputable def PathakKickedIsing.qubitX : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, 1; 1, 0]\n\nnoncomputable def PathakKickedIsing.qubitZ : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, -1]\n\nnoncomputable def PathakKickedIsing.tensorOp {L : ℕ}\n    (M : Fin L → Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  Matrix.of fun x y => ∏ i, M i (x i) (y i)\n\nnoncomputable def PathakKickedIsing.localOp {L : ℕ} (i : Fin L)\n    (M : Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  PathakKickedIsing.tensorOp (Function.update (fun _ => 1) i M)\n\nnoncomputable def PathakKickedIsing.hIsing {L : ℕ} (h : Fin L → ℝ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  let Z := fun i : Fin L => PathakKickedIsing.localOp i PathakKickedIsing.qubitZ\n  ((Real.pi / 4 : ℝ) : ℂ) • (∑ i, Z i * Z (finRotate L i)) + ∑ i, (h i : ℂ) • Z i\n\nnoncomputable def PathakKickedIsing.hKick (L : ℕ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  ((-Real.pi / 4 : ℝ) : ℂ) •\n    ∑ i : Fin L, PathakKickedIsing.localOp i PathakKickedIsing.qubitX\n\nnoncomputable def PathakKickedIsing.floquet {L : ℕ} (h : Fin L → ℝ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  NormedSpace.exp (-Complex.I • PathakKickedIsing.hKick L) *\n    NormedSpace.exp (-Complex.I • PathakKickedIsing.hIsing h)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For Bloch angles $\\theta_j\\in[0,\\pi]$ and $\\phi_j\\in[0,2\\pi]$ at each site, take the initial product state\n$$\n|\\psi_{\\theta,\\phi}\\rangle=\n\\bigotimes_{j=0}^{L-1}\n\\left(\\cos(\\theta_j/2)|0\\rangle+\ne^{i\\phi_j}\\sin(\\theta_j/2)|1\\rangle\\right).\n$$",
+      "id": "initial-product-state",
+      "lean_fragment": "noncomputable def PathakKickedIsing.initial {L : ℕ} (θ φ : Fin L → ℝ) :\n    PathakKickedIsing.Basis L → ℂ :=\n  fun x => ∏ i, if x i = 0 then (Real.cos (θ i / 2) : ℂ)\n    else Complex.exp (Complex.I * (φ i : ℂ)) * (Real.sin (θ i / 2) : ℂ)\n\nnoncomputable def PathakKickedIsing.evolved {L : ℕ} (h θ φ : Fin L → ℝ) (t : ℤ) :\n    PathakKickedIsing.Basis L → ℂ :=\n  (PathakKickedIsing.floquet h ^ t) *ᵥ PathakKickedIsing.initial θ φ\n\n/-- Standard Bloch angle ranges for the product-state coordinates. -/\ndef PathakKickedIsing.blochAngles {L : ℕ} (θ φ : Fin L → ℝ) : Prop :=\n  ∀ i, θ i ∈ Set.Icc 0 Real.pi ∧ φ i ∈ Set.Icc 0 (2 * Real.pi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Call the state generic if it belongs to neither solvable class. In these angle ranges this means some $\\theta_j\\ne\\pi/2$ and some $\\theta_k\\notin\\{0,\\pi\\}$. The two sites may coincide.",
+      "id": "generic-state",
+      "lean_fragment": "/-- Standard Bloch angle ranges for the product-state coordinates. -/\ndef PathakKickedIsing.blochAngles {L : ℕ} (θ φ : Fin L → ℝ) : Prop :=\n  ∀ i, θ i ∈ Set.Icc 0 Real.pi ∧ φ i ∈ Set.Icc 0 (2 * Real.pi)\n\n/-- The complement of the two solvable classes in these angle ranges. -/\ndef PathakKickedIsing.generic {L : ℕ} (θ : Fin L → ℝ) : Prop :=\n  ¬ (∀ i, θ i = Real.pi / 2) ∧ ¬ (∀ i, θ i = 0 ∨ θ i = Real.pi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let $A,B,C$ be three consecutive nonempty blocks in cyclic order, covering the chain, and let $t\\in\\mathbb Z$ be a Floquet time. Set\n$$\n|\\psi(t)\\rangle=U^t|\\psi_{\\theta,\\phi}\\rangle,\\quad",
+      "id": "cyclic-blocks-and-time",
+      "lean_fragment": "def PathakKickedIsing.contiguous {L : ℕ} (A B C : Finset (Fin L)) : Prop :=\n  ∃ o a b : ℕ, 0 < a ∧ a < b ∧ b < L ∧\n    A = Finset.univ.filter (fun i => ((finRotate L ^ o) i).val < a) ∧\n    B = Finset.univ.filter (fun i => a ≤ ((finRotate L ^ o) i).val ∧\n      ((finRotate L ^ o) i).val < b) ∧\n    C = Finset.univ.filter (fun i => b ≤ ((finRotate L ^ o) i).val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\n|\\psi(t)\\rangle=U^t|\\psi_{\\theta,\\phi}\\rangle,\\quad\n\\rho_{AB}(t)=\\operatorname{Tr}_C |\\psi(t)\\rangle\\langle\\psi(t)|,\\quad\n\\rho_A(t)=\\operatorname{Tr}_B\\rho_{AB}(t),\\quad\n\\rho_B(t)=\\operatorname{Tr}_A\\rho_{AB}(t).\n$$",
+      "id": "evolution-and-partial-traces",
+      "lean_fragment": "abbrev PathakKickedIsing.Outside {L : ℕ} (s : Finset (Fin L)) := {i : Fin L // i ∉ s}\n\ndef PathakKickedIsing.joinParts {L : ℕ} (A B : Finset (Fin L))\n    (x : A → Fin 2) (y : B → Fin 2) (z : PathakKickedIsing.Outside (A ∪ B) → Fin 2) :\n    PathakKickedIsing.Basis L :=\n  fun i => if hA : i ∈ A then x ⟨i, hA⟩ else\n    if hB : i ∈ B then y ⟨i, hB⟩ else\n      z ⟨i, Finset.notMem_union.mpr ⟨hA, hB⟩⟩\n\nnoncomputable def PathakKickedIsing.partialTraceRight {a b : Type*} [Fintype b]\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix a a ℂ :=\n  Matrix.of fun x y => ∑ z : b, ρ (x, z) (y, z)\n\nnoncomputable def PathakKickedIsing.partialTraceLeft {a b : Type*} [Fintype a]\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix b b ℂ :=\n  Matrix.of fun x y => ∑ z : a, ρ (z, x) (z, y)\n\nnoncomputable def PathakKickedIsing.reducedAB {L : ℕ} (A B : Finset (Fin L))\n    (ψ : PathakKickedIsing.Basis L → ℂ) :\n    Matrix ((A → Fin 2) × (B → Fin 2)) ((A → Fin 2) × (B → Fin 2)) ℂ :=\n  let ψABC (p : ((A → Fin 2) × (B → Fin 2)) × (PathakKickedIsing.Outside (A ∪ B) → Fin 2)) :=\n    ψ (PathakKickedIsing.joinParts A B p.1.1 p.1.2 p.2)\n  PathakKickedIsing.partialTraceRight (vecMulVec ψABC (star ψABC))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\mathcal E(t)=\\log\\|\\rho_{AB}(t)^{T_B}\\|_1$, where $T_B$ is the partial transpose on $B$ in the computational basis and $\\|M\\|_1=\\operatorname{Tr}\\sqrt{M^\\dagger M}$. The half-order Rényi entropy and mutual information are",
+      "id": "logarithmic-negativity",
+      "lean_fragment": "def PathakKickedIsing.partialTransposeB {a b : Type*}\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix (a × b) (a × b) ℂ :=\n  Matrix.of fun x y => ρ (x.1, y.2) (y.1, x.2)\n\nnoncomputable def PathakKickedIsing.logNegativity {a b : Type*} [Fintype a] [Fintype b]\n    [DecidableEq a] [DecidableEq b] (ρ : Matrix (a × b) (a × b) ℂ) : ℝ :=\n  Real.log (Matrix.trace (CFC.abs (PathakKickedIsing.partialTransposeB ρ))).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nS_{1/2}(\\rho)=2\\log\\operatorname{Tr}\\sqrt{\\rho},\\qquad\nI_{A:B}^{(1/2)}(t)=S_{1/2}(\\rho_A(t))+S_{1/2}(\\rho_B(t))-S_{1/2}(\\rho_{AB}(t)).\n$$",
+      "id": "half-order-renyi-information",
+      "lean_fragment": "noncomputable def PathakKickedIsing.renyiHalf {n : Type*} [Fintype n] [DecidableEq n]\n    (ρ : Matrix n n ℂ) : ℝ :=\n  2 * Real.log (Matrix.trace (cfc Real.sqrt ρ)).re\n\nnoncomputable def PathakKickedIsing.mutualHalf {a b : Type*} [Fintype a] [Fintype b]\n    [DecidableEq a] [DecidableEq b] (ρ : Matrix (a × b) (a × b) ℂ) : ℝ :=\n  PathakKickedIsing.renyiHalf (PathakKickedIsing.partialTraceRight ρ) +\n    PathakKickedIsing.renyiHalf (PathakKickedIsing.partialTraceLeft ρ) -\n    PathakKickedIsing.renyiHalf ρ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such chain, choice of fields, generic product state, block partition and integer time, does the exact equality $2\\mathcal E(t)=I_{A:B}^{(1/2)}(t)$ hold? This is the finite-chain $\\alpha=1/2$ specialization of Pathak's Conjecture 1.",
+      "id": "universal-half-order-equality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (h θ φ : Fin L → ℝ) (A B C : Finset (Fin L)) (t : ℤ),\n    PathakKickedIsing.contiguous A B C → PathakKickedIsing.blochAngles θ φ →\n    PathakKickedIsing.generic θ →\n      2 * PathakKickedIsing.logNegativity\n          (PathakKickedIsing.reducedAB A B (PathakKickedIsing.evolved h θ φ t)) =\n        PathakKickedIsing.mutualHalf\n          (PathakKickedIsing.reducedAB A B (PathakKickedIsing.evolved h θ φ t))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-42acdb961cd32bf91e2bb3a50220521069ad4f3d",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition isolates the exact half order identity for generic product states on a finite periodic kicked Ising chain. A four site example with standard Bloch angles gives unequal values after the first kick.",
+      "credit": "Tanay Pathak posed Conjecture One and derived the early time relation for solvable states. Trureturing contributors supplied the finite chain counterexample at Rényi order one half.",
+      "motivation": "Exact relations between mixed state entanglement measures were derived for early evolution of solvable initial states. The conjecture asks how far the equality between twice the logarithmic negativity and the half order Rényi mutual information extends.",
+      "statement": "Consider a periodic chain of $L$ qubits, with sites indexed modulo $L$. Let $X_j$ and $Z_j$ be the Pauli operators acting on site $j$. For arbitrary real longitudinal fields $h_j$, define\n$$\nH_I=\\frac{\\pi}{4}\\sum_{j=0}^{L-1} Z_j Z_{j+1}\n     +\\sum_{j=0}^{L-1} h_j Z_j,\\qquad\nH_K=-\\frac{\\pi}{4}\\sum_{j=0}^{L-1} X_j,\\qquad\nU=e^{-iH_K}e^{-iH_I}.\n$$\n\nFor Bloch angles $\\theta_j\\in[0,\\pi]$ and $\\phi_j\\in[0,2\\pi]$ at each site, take the initial product state\n$$\n|\\psi_{\\theta,\\phi}\\rangle=\n\\bigotimes_{j=0}^{L-1}\n\\left(\\cos(\\theta_j/2)|0\\rangle+\ne^{i\\phi_j}\\sin(\\theta_j/2)|1\\rangle\\right).\n$$\nCall the state generic if it belongs to neither solvable class. In these angle ranges this means some $\\theta_j\\ne\\pi/2$ and some $\\theta_k\\notin\\{0,\\pi\\}$. The two sites may coincide.\n\nLet $A,B,C$ be three consecutive nonempty blocks in cyclic order, covering the chain, and let $t\\in\\mathbb Z$ be a Floquet time. Set\n$$\n|\\psi(t)\\rangle=U^t|\\psi_{\\theta,\\phi}\\rangle,\\quad\n\\rho_{AB}(t)=\\operatorname{Tr}_C |\\psi(t)\\rangle\\langle\\psi(t)|,\\quad\n\\rho_A(t)=\\operatorname{Tr}_B\\rho_{AB}(t),\\quad\n\\rho_B(t)=\\operatorname{Tr}_A\\rho_{AB}(t).\n$$\nWrite $\\mathcal E(t)=\\log\\|\\rho_{AB}(t)^{T_B}\\|_1$, where $T_B$ is the partial transpose on $B$ in the computational basis and $\\|M\\|_1=\\operatorname{Tr}\\sqrt{M^\\dagger M}$. The half-order Rényi entropy and mutual information are\n$$\nS_{1/2}(\\rho)=2\\log\\operatorname{Tr}\\sqrt{\\rho},\\qquad\nI_{A:B}^{(1/2)}(t)=S_{1/2}(\\rho_A(t))+S_{1/2}(\\rho_B(t))-S_{1/2}(\\rho_{AB}(t)).\n$$\n\nFor every such chain, choice of fields, generic product state, block partition and integer time, does the exact equality $2\\mathcal E(t)=I_{A:B}^{(1/2)}(t)$ hold? This is the finite-chain $\\alpha=1/2$ specialization of Pathak's Conjecture 1.",
+      "title": "Pathak’s Conjecture 1 on negativity and half-order Rényi mutual information in the kicked Ising chain"
+    },
+    "zh": {
+      "contribution": "冻结命题将问题具体化为有限周期受踢伊辛链上一般乘积态的精确半阶等式。一个符合标准 Bloch 角值域的四格点实例，在首次踢击后给出不同的度量值。",
+      "credit": "Tanay Pathak 提出猜想一，并推导可解初态在早时的关系。Trureturing 贡献者给出了有限链上的半阶反例。",
+      "motivation": "可解初态在早时演化中满足若干混合态纠缠度量的精确关系。原猜想考察对数负性的两倍与半阶 Rényi 互信息相等的范围。",
+      "statement": "考虑由 $L$ 个量子比特组成的周期链，格点下标按模 $L$ 计算。记 $X_j$ 和 $Z_j$ 为作用在格点 $j$ 的泡利算符。对任意实纵向场 $h_j$，定义\n$$\nH_I=\\frac{\\pi}{4}\\sum_{j=0}^{L-1} Z_j Z_{j+1}\n     +\\sum_{j=0}^{L-1} h_j Z_j,\\qquad\nH_K=-\\frac{\\pi}{4}\\sum_{j=0}^{L-1} X_j,\\qquad\nU=e^{-iH_K}e^{-iH_I}.\n$$\n\n对各格点的 Bloch 角 $\\theta_j\\in[0,\\pi]$ 和 $\\phi_j\\in[0,2\\pi]$，取初始乘积态\n$$\n|\\psi_{\\theta,\\phi}\\rangle=\n\\bigotimes_{j=0}^{L-1}\n\\left(\\cos(\\theta_j/2)|0\\rangle+\ne^{i\\phi_j}\\sin(\\theta_j/2)|1\\rangle\\right).\n$$\n一般态指既不属于横向类也不属于纵向类的态。在上述角度范围内，这等价于存在格点 $j$ 使 $\\theta_j\\ne\\pi/2$，且存在格点 $k$ 使 $\\theta_k\\notin\\{0,\\pi\\}$。这两个格点可以相同。\n\n将周期链依循环顺序分成 $A,B,C$ 三个非空连续区块，并取整数 Floquet 时刻 $t\\in\\mathbb Z$。定义\n$$\n|\\psi(t)\\rangle=U^t|\\psi_{\\theta,\\phi}\\rangle,\\quad\n\\rho_{AB}(t)=\\operatorname{Tr}_C |\\psi(t)\\rangle\\langle\\psi(t)|,\\quad\n\\rho_A(t)=\\operatorname{Tr}_B\\rho_{AB}(t),\\quad\n\\rho_B(t)=\\operatorname{Tr}_A\\rho_{AB}(t).\n$$\n记 $\\mathcal E(t)=\\log\\|\\rho_{AB}(t)^{T_B}\\|_1$，其中 $T_B$ 表示在计算基下对 $B$ 作部分转置，$\\|M\\|_1=\\operatorname{Tr}\\sqrt{M^\\dagger M}$ 为迹范数。半阶 Rényi 熵和互信息定义为\n$$\nS_{1/2}(\\rho)=2\\log\\operatorname{Tr}\\sqrt{\\rho},\\qquad\nI_{A:B}^{(1/2)}(t)=S_{1/2}(\\rho_A(t))+S_{1/2}(\\rho_B(t))-S_{1/2}(\\rho_{AB}(t)).\n$$\n\n对于上述任意链长、纵向场、一般乘积态、三分区和整数时刻，是否都有精确等式 $2\\mathcal E(t)=I_{A:B}^{(1/2)}(t)$？这是 Pathak 猜想 1 在有限链上取 $\\alpha=1/2$ 的特化。",
+      "title": "Pathak 猜想 1：受踢伊辛链中的对数负性与半阶 Rényi 互信息"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-054558-F5C8-PathakKickedIsingNegativityHalfOrder",
+  "review_scope": {
+    "boundary_cases": "A valid partition needs at least three sites. Zero time gives the unevolved product state. The polar endpoints describe longitudinal sites, and the coincident phase endpoints represent the same local phase.",
+    "correspondence": {
+      "conclusion": "The positive Lean target asserts exact equality for the same reduced state at every admissible integer period. The proof direction corresponding to the fixed four site witness is disproof.",
+      "correspondence": "Pauli placement, site sums, ordered matrix exponentials and basis amplitude products implement the model. Partition filters and diagonal sums implement the reductions. Matrix absolute value and the square root give the two measures.",
+      "definitions": "The Hamiltonians, product state, solvable classes, reduced states, partial transpose, trace norm and Rényi entropies follow equations one through six and nine and the finite block constructions in Appendix A.",
+      "hypotheses": "The finite chain is periodic at the stated signed dual unitary couplings. Real fields are unrestricted. The standard Bloch ranges, generic state condition and nonempty consecutive cyclic partition define the admissible instances.",
+      "reviewer": "site-review-Che8Xky4mzxZpHq7hJgJbTDNSD89DS4DB6xacrqEPX0",
+      "scope": "The claim is the finite chain half order part of the original conjecture. The numerical late time branches and broader model questions have their own hypotheses. Integer powers explicitly include the inverse Floquet step.",
+      "source_statement": "Pathak's Conjecture One on page three asserts equality between twice logarithmic negativity and the Rényi mutual information for generic states at all times. The registered specialization fixes the order to one half."
+    },
+    "dependencies": "The frozen target imports Mathlib for complex finite matrices, exponentials, cyclic enumeration and continuous functional calculus. Its source correspondence uses the original arXiv version and the published supplement. The fixed prior solution is credited independently.",
+    "domains": "There is a natural site count, one real field and two real angle parameters per site, three finite sets of sites, and an integer number of Floquet periods. The three blocks follow the cycle and cover it.",
+    "nonvacuity": "At four sites choose the first two sites as singleton blocks and the last two as the third block. The first two polar angles are at the equator and the remaining two are strictly between zero and the equator. Zero phases and the first kick then give an instance of all antecedents.",
+    "preparer": "site-publication-42acdb961cd32bf91e2bb3a50220521069ad4f3d",
+    "reviewer": "site-review-Che8Xky4mzxZpHq7hJgJbTDNSD89DS4DB6xacrqEPX0",
+    "source_sha256": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb",
+    "target_digest": "aeb5e0c7a302b04c255ef1567add70213bc41fd3a5d092f532644fba86a254ac"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tanay Pathak"
+    ],
+    "locator": "PDF p. 3, right column, Conjecture 1, equation (15) and the line “hold for generic states at all times t.” This target fixes Rényi order 1/2.",
+    "path": "README.md",
+    "prior_credit": "Tanay Pathak posed Conjecture 1 in arXiv:2603.14292v1. His early-time analytic results concern the solvable classes. The cited TrureTuring declaration refutes the universal finite-chain equality at order 1/2 with an admissible four-site generic product state at t = 1.",
+    "revision": "42acdb961cd32bf91e2bb3a50220521069ad4f3d",
+    "sha256": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb"
+  },
+  "source_digest": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb",
+  "sources": {
+    "README.md": {
+      "sha256": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Matrix\nopen scoped BigOperators ComplexOrder MatrixOrder Matrix.Norms.L2Operator\n\nabbrev PathakKickedIsing.Basis (L : ℕ) := Fin L → Fin 2\n\nnoncomputable def PathakKickedIsing.qubitX : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![0, 1; 1, 0]\n\nnoncomputable def PathakKickedIsing.qubitZ : Matrix (Fin 2) (Fin 2) ℂ :=\n  !![1, 0; 0, -1]\n\nnoncomputable def PathakKickedIsing.tensorOp {L : ℕ}\n    (M : Fin L → Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  Matrix.of fun x y => ∏ i, M i (x i) (y i)\n\nnoncomputable def PathakKickedIsing.localOp {L : ℕ} (i : Fin L)\n    (M : Matrix (Fin 2) (Fin 2) ℂ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  PathakKickedIsing.tensorOp (Function.update (fun _ => 1) i M)\n\nnoncomputable def PathakKickedIsing.hIsing {L : ℕ} (h : Fin L → ℝ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  let Z := fun i : Fin L => PathakKickedIsing.localOp i PathakKickedIsing.qubitZ\n  ((Real.pi / 4 : ℝ) : ℂ) • (∑ i, Z i * Z (finRotate L i)) + ∑ i, (h i : ℂ) • Z i\n\nnoncomputable def PathakKickedIsing.hKick (L : ℕ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  ((-Real.pi / 4 : ℝ) : ℂ) •\n    ∑ i : Fin L, PathakKickedIsing.localOp i PathakKickedIsing.qubitX\n\nnoncomputable def PathakKickedIsing.floquet {L : ℕ} (h : Fin L → ℝ) :\n    Matrix (PathakKickedIsing.Basis L) (PathakKickedIsing.Basis L) ℂ :=\n  NormedSpace.exp (-Complex.I • PathakKickedIsing.hKick L) *\n    NormedSpace.exp (-Complex.I • PathakKickedIsing.hIsing h)\n\nnoncomputable def PathakKickedIsing.initial {L : ℕ} (θ φ : Fin L → ℝ) :\n    PathakKickedIsing.Basis L → ℂ :=\n  fun x => ∏ i, if x i = 0 then (Real.cos (θ i / 2) : ℂ)\n    else Complex.exp (Complex.I * (φ i : ℂ)) * (Real.sin (θ i / 2) : ℂ)\n\nnoncomputable def PathakKickedIsing.evolved {L : ℕ} (h θ φ : Fin L → ℝ) (t : ℤ) :\n    PathakKickedIsing.Basis L → ℂ :=\n  (PathakKickedIsing.floquet h ^ t) *ᵥ PathakKickedIsing.initial θ φ\n\n/-- Standard Bloch angle ranges for the product-state coordinates. -/\ndef PathakKickedIsing.blochAngles {L : ℕ} (θ φ : Fin L → ℝ) : Prop :=\n  ∀ i, θ i ∈ Set.Icc 0 Real.pi ∧ φ i ∈ Set.Icc 0 (2 * Real.pi)\n\n/-- The complement of the two solvable classes in these angle ranges. -/\ndef PathakKickedIsing.generic {L : ℕ} (θ : Fin L → ℝ) : Prop :=\n  ¬ (∀ i, θ i = Real.pi / 2) ∧ ¬ (∀ i, θ i = 0 ∨ θ i = Real.pi)\n\ndef PathakKickedIsing.contiguous {L : ℕ} (A B C : Finset (Fin L)) : Prop :=\n  ∃ o a b : ℕ, 0 < a ∧ a < b ∧ b < L ∧\n    A = Finset.univ.filter (fun i => ((finRotate L ^ o) i).val < a) ∧\n    B = Finset.univ.filter (fun i => a ≤ ((finRotate L ^ o) i).val ∧\n      ((finRotate L ^ o) i).val < b) ∧\n    C = Finset.univ.filter (fun i => b ≤ ((finRotate L ^ o) i).val)\n\nabbrev PathakKickedIsing.Outside {L : ℕ} (s : Finset (Fin L)) := {i : Fin L // i ∉ s}\n\ndef PathakKickedIsing.joinParts {L : ℕ} (A B : Finset (Fin L))\n    (x : A → Fin 2) (y : B → Fin 2) (z : PathakKickedIsing.Outside (A ∪ B) → Fin 2) :\n    PathakKickedIsing.Basis L :=\n  fun i => if hA : i ∈ A then x ⟨i, hA⟩ else\n    if hB : i ∈ B then y ⟨i, hB⟩ else\n      z ⟨i, Finset.notMem_union.mpr ⟨hA, hB⟩⟩\n\nnoncomputable def PathakKickedIsing.partialTraceRight {a b : Type*} [Fintype b]\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix a a ℂ :=\n  Matrix.of fun x y => ∑ z : b, ρ (x, z) (y, z)\n\nnoncomputable def PathakKickedIsing.partialTraceLeft {a b : Type*} [Fintype a]\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix b b ℂ :=\n  Matrix.of fun x y => ∑ z : a, ρ (z, x) (z, y)\n\nnoncomputable def PathakKickedIsing.reducedAB {L : ℕ} (A B : Finset (Fin L))\n    (ψ : PathakKickedIsing.Basis L → ℂ) :\n    Matrix ((A → Fin 2) × (B → Fin 2)) ((A → Fin 2) × (B → Fin 2)) ℂ :=\n  let ψABC (p : ((A → Fin 2) × (B → Fin 2)) × (PathakKickedIsing.Outside (A ∪ B) → Fin 2)) :=\n    ψ (PathakKickedIsing.joinParts A B p.1.1 p.1.2 p.2)\n  PathakKickedIsing.partialTraceRight (vecMulVec ψABC (star ψABC))\n\ndef PathakKickedIsing.partialTransposeB {a b : Type*}\n    (ρ : Matrix (a × b) (a × b) ℂ) : Matrix (a × b) (a × b) ℂ :=\n  Matrix.of fun x y => ρ (x.1, y.2) (y.1, x.2)\n\nnoncomputable def PathakKickedIsing.logNegativity {a b : Type*} [Fintype a] [Fintype b]\n    [DecidableEq a] [DecidableEq b] (ρ : Matrix (a × b) (a × b) ℂ) : ℝ :=\n  Real.log (Matrix.trace (CFC.abs (PathakKickedIsing.partialTransposeB ρ))).re\n\nnoncomputable def PathakKickedIsing.renyiHalf {n : Type*} [Fintype n] [DecidableEq n]\n    (ρ : Matrix n n ℂ) : ℝ :=\n  2 * Real.log (Matrix.trace (cfc Real.sqrt ρ)).re\n\nnoncomputable def PathakKickedIsing.mutualHalf {a b : Type*} [Fintype a] [Fintype b]\n    [DecidableEq a] [DecidableEq b] (ρ : Matrix (a × b) (a × b) ℂ) : ℝ :=\n  PathakKickedIsing.renyiHalf (PathakKickedIsing.partialTraceRight ρ) +\n    PathakKickedIsing.renyiHalf (PathakKickedIsing.partialTraceLeft ρ) -\n    PathakKickedIsing.renyiHalf ρ\n\n/-- The exact finite-chain equality in Pathak's Conjecture 1 at Rényi order one half. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (L : ℕ) (h θ φ : Fin L → ℝ) (A B C : Finset (Fin L)) (t : ℤ),\n    PathakKickedIsing.contiguous A B C → PathakKickedIsing.blochAngles θ φ →\n    PathakKickedIsing.generic θ →\n      2 * PathakKickedIsing.logNegativity\n          (PathakKickedIsing.reducedAB A B (PathakKickedIsing.evolved h θ φ t)) =\n        PathakKickedIsing.mutualHalf\n          (PathakKickedIsing.reducedAB A B (PathakKickedIsing.evolved h θ φ t))\n",
+    "state": "preparing",
+    "target_digest": "aeb5e0c7a302b04c255ef1567add70213bc41fd3a5d092f532644fba86a254ac"
+  },
+  "target_id": "proposition"
+}

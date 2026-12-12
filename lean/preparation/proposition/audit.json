@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The cyclic successor includes the last to first bond. The partition condition restricts admissible lengths to at least three.",
+      "clause": "periodic-chain-and-floquet",
+      "conclusion": "The one period operator is the kick exponential multiplied by the Ising exponential in the source order, so the Ising factor acts first.",
+      "definitions": "The computational basis is a bit at each finite cyclic site. The Pauli operators are inserted at one site, and the Ising term couples cyclic neighbors.",
+      "dependencies": "The finite matrices and exponential come from Mathlib. The frozen target defines its own Pauli matrices and finite tensor placement.",
+      "hypotheses": "The signed couplings are fixed at the dual unitary point. The site fields range independently over the reals.",
+      "nonvacuity": "A four site chain with the field equal to one everywhere satisfies the model and supports the explicit three block instance.",
+      "quantifiers": "The chain length is quantified and each site has its own arbitrary real field. The fixed interaction and kick are uniform.",
+      "scope_and_credit": "Pathak specifies this model and the signs of both couplings in the setup. The frozen index starts at zero, which relabels the source sites.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The polar endpoints are the two longitudinal basis rays. Both phase endpoints encode the same ray, and phases at poles do not change it.",
+      "clause": "initial-product-state",
+      "conclusion": "Taking the product of these site amplitudes at each bit configuration represents the normalized tensor product of equation three.",
+      "definitions": "The zero bit takes the cosine of half the polar angle. The one bit takes the sine of that half angle multiplied by the positive imaginary phase.",
+      "dependencies": "The definition uses real sine and cosine, the complex exponential and the finite product. Each site factor has unit norm.",
+      "hypotheses": "The intervals are the standard Bloch coordinates for all one qubit rays. The phase interval agrees with the solvable classes in the paper.",
+      "nonvacuity": "Polar angles equal to one and zero phases define a normalized product state in the domain for a four site chain.",
+      "quantifiers": "Both Bloch coordinates are real functions of the site, with the closed interval constraints required at each site.",
+      "scope_and_credit": "Equation three gives the physical ray. Choosing the standard polar interval makes membership in the source state classes unambiguous.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Mixtures of the two polar endpoints are still longitudinal if all sites are poles. A single site can witness both exclusions.",
+      "clause": "generic-state",
+      "conclusion": "The conjunction of both exclusions restricts the conjecture to generic initial product states, as stated after equation five.",
+      "definitions": "The all transverse pattern has every polar angle at the equator. The all longitudinal pattern has every polar angle at one of the poles.",
+      "dependencies": "The class tests need only polar angles. The azimuthal bounds accompany the state parameters and impose no further genericity test.",
+      "hypotheses": "Genericity is required together with the sitewise Bloch bounds. In this domain the two angle patterns characterize the corresponding product state classes.",
+      "nonvacuity": "Taking every polar angle equal to one is inside the polar interval and satisfies both exclusions for a chain with a valid partition.",
+      "quantifiers": "Each excluded pattern is a separate universal statement over all sites. Negating them gives two site witnesses that may coincide.",
+      "scope_and_credit": "Pathak names the complement of the two solvable classes generic. The registered statement adopts this definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Chains of length below three admit no such cuts. At time zero the power is the identity and negative periods use inverse powers.",
+      "clause": "cyclic-blocks-and-time",
+      "conclusion": "The block condition fixes the tensor factors for the reduced state. The state is propagated by the indicated integer power.",
+      "definitions": "A rotation followed by two strictly ordered cuts gives the consecutive cyclic blocks and partitions the complete set of sites.",
+      "dependencies": "The block construction uses powers of the finite cyclic permutation. The evolution uses the matrix power and matrix action on a vector.",
+      "hypotheses": "Each block has positive size and the order is cyclic. Integer periods use the invertible Floquet operator fixed by the model.",
+      "nonvacuity": "With four sites, the singleton blocks at zero and one and the final two sites form a valid triple. One forward kick is permitted.",
+      "quantifiers": "The statement ranges over all triples of site sets and every integer Floquet time, with an implication for triples meeting the block condition.",
+      "scope_and_credit": "The paper uses successive block index ranges and states all times. The integer power convention is explicit in the finite formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Singleton blocks carry a two dimensional factor. Each partial trace sums the matching row and column index of the discarded factor.",
+      "clause": "evolution-and-partial-traces",
+      "conclusion": "The joint reduction traces the third block. The first marginal then traces the second block and the second marginal traces the first.",
+      "definitions": "The basis is reassembled from the two retained blocks and their complement. The evolved projector is the outer product with the conjugate amplitudes.",
+      "dependencies": "The evolved vector is built with the Floquet power. The joint and marginal reductions use finite diagonal sums and outer product.",
+      "hypotheses": "The partition condition identifies the complement of the first two disjoint blocks with the third block. This supports the stated partial traces.",
+      "nonvacuity": "The four site partition gives a two qubit joint state after tracing out two sites. Both one qubit marginals are defined.",
+      "quantifiers": "The evolved state and each of the three reductions are formed for every admissible model input, partition and Floquet time.",
+      "scope_and_credit": "The joint reduction follows equation A five. The marginal conventions agree with the Rényi entropy definitions following equation nine.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero singular values contribute zero to the trace norm. A unit trace density matrix has a nonzero trace norm after partial transpose.",
+      "clause": "logarithmic-negativity",
+      "conclusion": "The real natural logarithm is applied after taking the trace norm of the partial transpose of the joint state.",
+      "definitions": "The transpose swaps only the second subsystem indices. The trace norm takes the trace of the positive square root of the conjugate transpose times the matrix.",
+      "dependencies": "Mathlib continuous functional calculus supplies the matrix absolute value. Taking the real trace gives the sum of singular values.",
+      "hypotheses": "The transpose is written in the computational basis of the second block. The resulting matrix can have negative eigenvalues.",
+      "nonvacuity": "For the product state at time zero, the trace norm after partial transpose is one, so the logarithm is defined and gives zero.",
+      "quantifiers": "The measure is evaluated on the finite reduced joint density matrix for each admissible instance.",
+      "scope_and_credit": "Pathak defines the logarithmic negativity in equation six. The target uses his order of trace, square root and logarithm.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero eigenvalues contribute zero inside the trace of the square root. A pure density matrix gives a trace of one and zero entropy.",
+      "clause": "half-order-renyi-information",
+      "conclusion": "The mutual information adds the two marginal entropies and subtracts the joint entropy. Every term uses the same natural logarithm.",
+      "definitions": "At Rényi order one half the exponent is a positive matrix square root and the reciprocal prefactor is two.",
+      "dependencies": "Mathlib continuous functional calculus implements the matrix square root term. The marginals are produced by the two partial traces.",
+      "hypotheses": "The three entropy inputs are positive semidefinite density matrices with unit trace, as given by the unitary evolution and partial traces.",
+      "nonvacuity": "The initial product state gives pure reductions at time zero, so all three half order entropies are finite and zero.",
+      "quantifiers": "The same fixed half order is used for each of the two marginals and the joint state at the chosen period.",
+      "scope_and_credit": "Pathak gives the Rényi mutual information at general order. The present choice is its half order specialization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Time zero is included. The large block and early time bounds from the preceding solvable results are absent from Conjecture One.",
+      "clause": "universal-half-order-equality",
+      "conclusion": "The target asks for exact equality at this order for every admissible input, with the equality in the same direction and form as equation fifteen.",
+      "definitions": "The left side is twice the log negativity. The right side is precisely the half order mutual information of the same reduced state.",
+      "dependencies": "The proposition uses the model, reductions and measures defined in Target.lean. The prior refutation is a separately credited proof source.",
+      "hypotheses": "The only antecedents are the cyclic partition, the standard Bloch bounds and the exclusion of both solvable classes.",
+      "nonvacuity": "The fixed four site instance at the first kick meets every antecedent and yields different values on the two sides.",
+      "quantifiers": "The positive statement universally quantifies over length, fields, both angle functions, the three blocks and integer periods.",
+      "scope_and_credit": "Tanay Pathak posed Conjecture One. This target records its exact finite chain half order instance, and Trureturing supplied the explicit counterexample.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "f4bc42febac0b2fc87696101fb8d64d3312be05c6509b44303f0b6f51b9bfccf",
+  "repository": "lean4human/L4H-20261210-054558-F5C8-PathakKickedIsingNegativityHalfOrder",
+  "reviewer_operation": "site-review-Che8Xky4mzxZpHq7hJgJbTDNSD89DS4DB6xacrqEPX0",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "All mathematical terms in Pathak's Conjecture One at order one half are accounted for by the exact source and Lean clauses for the periodic dynamics, normalized product coordinates, generic states, tripartition, reduced states, logarithmic negativity and half order mutual information. The equality is universally quantified under these hypotheses. The separate late time geometric statements are located in the paper and have different conclusions from the registered equality.",
+  "source_digest": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb",
+  "target_id": "proposition"
+}
