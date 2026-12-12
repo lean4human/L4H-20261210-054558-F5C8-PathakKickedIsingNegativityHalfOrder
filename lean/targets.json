@@ -24,6 +24,30 @@
           "value": "该猜想询问早时可解情形下导出的精确关系能否延伸到一般乘积态。有限链上的半阶等式联系了两种不同的混合态量子关联度量。"
         }
       },
+      "review": {
+        "boundary_cases": "A valid partition needs at least three sites. Zero time gives the unevolved product state. The polar endpoints describe longitudinal sites, and the coincident phase endpoints represent the same local phase.",
+        "correspondence": {
+          "conclusion": "The positive Lean target asserts exact equality for the same reduced state at every admissible integer period. The proof direction corresponding to the fixed four site witness is disproof.",
+          "correspondence": "Pauli placement, site sums, ordered matrix exponentials and basis amplitude products implement the model. Partition filters and diagonal sums implement the reductions. Matrix absolute value and the square root give the two measures.",
+          "definitions": "The Hamiltonians, product state, solvable classes, reduced states, partial transpose, trace norm and Rényi entropies follow equations one through six and nine and the finite block constructions in Appendix A.",
+          "hypotheses": "The finite chain is periodic at the stated signed dual unitary couplings. Real fields are unrestricted. The standard Bloch ranges, generic state condition and nonempty consecutive cyclic partition define the admissible instances.",
+          "reviewer": "site-review-Che8Xky4mzxZpHq7hJgJbTDNSD89DS4DB6xacrqEPX0",
+          "scope": "The claim is the finite chain half order part of the original conjecture. The numerical late time branches and broader model questions have their own hypotheses. Integer powers explicitly include the inverse Floquet step.",
+          "source_statement": "Pathak's Conjecture One on page three asserts equality between twice logarithmic negativity and the Rényi mutual information for generic states at all times. The registered specialization fixes the order to one half."
+        },
+        "dependencies": "The frozen target imports Mathlib for complex finite matrices, exponentials, cyclic enumeration and continuous functional calculus. Its source correspondence uses the original arXiv version and the published supplement. The fixed prior solution is credited independently.",
+        "domains": "There is a natural site count, one real field and two real angle parameters per site, three finite sets of sites, and an integer number of Floquet periods. The three blocks follow the cycle and cover it.",
+        "evidence": {
+          "audit_sha256": "b0285d13b148d642d7a3faa3646d9c0ea107903c542d64a5ffd0b35c782eb31e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f4bc42febac0b2fc87696101fb8d64d3312be05c6509b44303f0b6f51b9bfccf"
+        },
+        "nonvacuity": "At four sites choose the first two sites as singleton blocks and the last two as the third block. The first two polar angles are at the equator and the remaining two are strictly between zero and the equator. Zero phases and the first kick then give an instance of all antecedents.",
+        "preparer": "site-publication-42acdb961cd32bf91e2bb3a50220521069ad4f3d",
+        "reviewer": "site-review-Che8Xky4mzxZpHq7hJgJbTDNSD89DS4DB6xacrqEPX0",
+        "source_sha256": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb",
+        "target_digest": "aeb5e0c7a302b04c255ef1567add70213bc41fd3a5d092f532644fba86a254ac"
+      },
       "source": {
         "authors": [
           "Tanay Pathak"
@@ -34,7 +58,7 @@
         "revision": "42acdb961cd32bf91e2bb3a50220521069ad4f3d",
         "sha256": "5d521f6aad7dfa886e21f7e0fa8ebb3bd64c34d38140669a508b9b193b23f9eb"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "aeb5e0c7a302b04c255ef1567add70213bc41fd3a5d092f532644fba86a254ac"
     }
   }
