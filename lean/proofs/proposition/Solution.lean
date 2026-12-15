@@ -2,7 +2,6 @@
 import Target
 import D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation
 
-namespace D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation
 open Matrix
 open scoped ComplexOrder MatrixOrder Kronecker Matrix.Norms.L2Operator
 open D5.S3.Quantum.FiniteDimensional (qubitX qubitZ qubit_weyl_star)
@@ -13,6 +12,9 @@ open D5.S3.Quantum.Foundation.FiniteTraceDistance (traceNorm)
 open D5.S3.Quantum.Entanglement.FourQubitResidualSumMonotoneRefutation
   (fourEquiv singleEquiv outEquiv)
 open D5.S3.Quantum.Entanglement.StructuredNegativityCoincidenceRefutation (partialTransposeB)
+open D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation
+  (hIsing hKick floquet initial renyiHalf joinParts reducedAB evolved logNegativity mutualHalf
+    trace_local_right trace_local_left partialTransposeB_kronecker_conj)
 
 -- The fixed result stores its concrete inequality inside the proof of ¬ claim.
 -- Reproduce the concrete witness with individual lemmas for its certificate.
@@ -670,6 +672,7 @@ private theorem reducedAB_hermitian {L : ℕ} (A B : Finset (Fin L))
   simp [reducedAB,partialTraceRight,vecMulVec_apply,Matrix.conjTranspose_apply,
     Pi.star_apply,star_sum,mul_comm]
 
+open D5 D5.S3 D5.S3.Quantum D5.S3.Quantum.Dynamics in
 private theorem pt_hermitian {a b : Type} (ρ : Matrix (a × b) (a × b) ℂ)
     (hρ : ρ.IsHermitian) : (partialTranspose ρ).IsHermitian := by
   ext ⟨a,b⟩ ⟨c,d⟩
@@ -695,6 +698,7 @@ private theorem traceLeft_reindex {a b c d : Type}
     Equiv.prodCongr_symm,Equiv.prodCongr_apply]
   exact Equiv.sum_comp e.symm (fun k => ρ (k,f.symm i) (k,f.symm j))
 
+open D5 D5.S3 D5.S3.Quantum D5.S3.Quantum.Dynamics in
 private theorem measures_reindex {a b c d : Type}
     [Fintype a] [Fintype b] [Fintype c] [Fintype d]
     [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq d]
@@ -824,7 +828,7 @@ private theorem pathak_qubitZ_eq :
   fin_cases i <;> fin_cases j <;>
     norm_num [PathakKickedIsing.qubitZ, D5.S3.Quantum.FiniteDimensional.qubitZ]
 
-theorem _root_.wishpool_disproof : ¬ wishpool_target_prop := by
+theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro target
   have equality := target 4 (fun _ => 1) witnessTheta (fun _ => 0) {0} {1} {2, 3} 1
     witness_contiguous witness_bloch_angles witness_generic
@@ -836,5 +840,3 @@ theorem _root_.wishpool_disproof : ¬ wishpool_target_prop := by
     D5.S3.Quantum.Information.StabilizerPairLocalUnitaryInequivalence.tensorOp,
     pathak_qubitX_eq, pathak_qubitZ_eq] at equality ⊢
   exact equality
-
-end D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation
