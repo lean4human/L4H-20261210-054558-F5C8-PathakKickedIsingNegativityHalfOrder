@@ -326,6 +326,7 @@ private theorem ising_factor :
     rw [Finset.mul_sum, Complex.exp_sum]
   rw [mul_add, Complex.exp_add, hf, ← mul_assoc (-Complex.I),
     four_ising_phase, Finset.prod_mul_distrib]
+  simp only [graphPhase]
   ring
 
 private theorem floquet_factor :
@@ -672,7 +673,7 @@ private theorem reducedAB_hermitian {L : ℕ} (A B : Finset (Fin L))
   simp [reducedAB,partialTraceRight,vecMulVec_apply,Matrix.conjTranspose_apply,
     Pi.star_apply,star_sum,mul_comm]
 
-open D5 D5.S3 D5.S3.Quantum D5.S3.Quantum.Dynamics in
+open D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation (partialTranspose) in
 private theorem pt_hermitian {a b : Type} (ρ : Matrix (a × b) (a × b) ℂ)
     (hρ : ρ.IsHermitian) : (partialTranspose ρ).IsHermitian := by
   ext ⟨a,b⟩ ⟨c,d⟩
@@ -698,7 +699,7 @@ private theorem traceLeft_reindex {a b c d : Type}
     Equiv.prodCongr_symm,Equiv.prodCongr_apply]
   exact Equiv.sum_comp e.symm (fun k => ρ (k,f.symm i) (k,f.symm j))
 
-open D5 D5.S3 D5.S3.Quantum D5.S3.Quantum.Dynamics in
+open D5.S3.Quantum.Dynamics.KickedIsingNegativityRefutation (partialTranspose) in
 private theorem measures_reindex {a b c d : Type}
     [Fintype a] [Fintype b] [Fintype c] [Fintype d]
     [DecidableEq a] [DecidableEq b] [DecidableEq c] [DecidableEq d]
